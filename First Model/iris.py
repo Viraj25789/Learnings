@@ -1,44 +1,38 @@
-from sklearn.ensemble import  RandomForestClassifier
-import pandas as pd
+from pathlib import Path
 import logging
 
-logging.basicConfig(level=logging.INFO, format='%(message)s')
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 
-# Load the training data
-data = pd.read_csv('practice_code/test_data/train.csv')
+logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-# Initialize the Random Forest Classifier
-clf = RandomForestClassifier()
+# Resolve CSV paths relative to this script so it works from any folder.
+data_dir = Path(__file__).resolve().parent / "test_data"
+train_data = pd.read_csv(data_dir / "train.csv")
+test_data = pd.read_csv(data_dir / "test.csv")
 
-X_train = data.iloc[:, :-1]
-Y_train = data.iloc[:, -1]
+# Use all columns except the final species column as model features.
+X_train = train_data.iloc[:, :-1]
+y_train = train_data.iloc[:, -1]
+X_test = test_data.iloc[:, :-1]
+y_test = test_data.iloc[:, -1]
 
-# Train the model
-train = clf.fit(X_train, Y_train)
+# Train a reproducible Random Forest classifier.
+model = RandomForestClassifier(random_state=42)
+model.fit(X_train, y_train)
 
-# Load the test data
-test = pd.read_csv('practice_code/test_data/test.csv')
-test_X = test.iloc[:, :-1]
+# Predict species for the test records.
+predictions = model.predict(X_test)
+prediction_table = pd.DataFrame({"Predicted": predictions, "Actual": y_test})
 
-# Make predictions on the test data
-predictions = train.predict(test_X)
+correct = (prediction_table["Predicted"] == prediction_table["Actual"]).sum()
+total = len(prediction_table)
 
-# Create a DataFrame to store the predictions
-df = pd.DataFrame(predictions, columns=['Predicted'])
+for row in prediction_table[prediction_table["Predicted"] != prediction_table["Actual"]].itertuples():
+    logging.info("Not matched - Predicted: %s, Actual: %s", row.Predicted, row.Actual)
 
-# Evaluate the model's performance
-count=0
-
-for i in range(len(predictions)):
-    if df.iloc[i, 0] == test['species'].iloc[i]:
-        count += 1
-    else:
-        logging.info(f"Not Matched Data - Predicted: {df.iloc[i, 0]}, Actual: {test['species'].iloc[i]}")
-
-logging.info(f"Total correct predictions: {count}/{len(predictions)}")
-
-# Calculate accuracy percentage
-accuracy_percentage = (count*100) / len(predictions)
-logging.info(f"Accuracy: {accuracy_percentage}%")
-
-
+logging.info("Total correct predictions: %s/%s", correct, total)
+if total:
+    logging.info("Accuracy: %.2f%%", correct * 100 / total)
+else:
+    logging.info("No test records were available to evaluate.")
