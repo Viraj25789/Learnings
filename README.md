@@ -1,5 +1,7 @@
 # Learning Lab — Python, SQL, Web and AI/ML Practice
 
+![FastAPI learning tests](https://github.com/Viraj25789/Learnings/actions/workflows/fastapi-auth-learning-tests.yml/badge.svg)
+
 This repository is a collection of learning exercises and small experiments created while studying software development, databases, APIs, web scraping, and machine learning. It is a supporting learning archive, not the main project portfolio.
 
 ## Learning areas
