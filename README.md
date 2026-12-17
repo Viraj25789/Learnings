@@ -67,7 +67,7 @@ Other folders may have their own dependency requirements or need a local databas
 
 - This repository preserves historical learning exercises and project iterations. Some folders are experiments rather than finished applications.
 - The root `requirements.txt` is a broad environment snapshot, not a recommended install for every folder. Prefer project-level requirements where available.
-- Database files and Python bytecode already present in the repository are historical tracked files. The repository ignore rules prevent new generated files from being added, but do not remove existing tracked files.
+- SQLite database files already tracked in this public repository must be treated as public: their contents may be downloaded by anyone. Do not store real user accounts, passwords, personal details, financial records, or production data in them. The ignore rules prevent new untracked databases from being added, but do not automatically remove files already tracked by Git.
 - Do not commit real bank statements, API keys, passwords, personal data, or production database files.
 - Some projects need additional setup, data files, or local services before they can run.
 
